@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Correcteur pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f4f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    header { text-align: center; margin-bottom: 2rem; }
+    header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
+    header p { font-size: 0.875rem; color: #666; margin-top: 4px; }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e5e5e2;
+      border-radius: 12px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 720px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      font-size: 15px;
+      line-height: 1.7;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid #e0e0db;
+      background: #fafaf8;
+      color: #1a1a1a;
+      resize: vertical;
+      font-family: inherit;
+      transition: border-color 0.15s;
+    }
+    textarea:focus { outline: none; border-color: #999; background: #fff; }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 9px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+      border: 1px solid #e0e0db;
+      background: transparent;
+      color: #1a1a1a;
+    }
+    .btn:hover { background: #f5f4f0; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+    .btn-primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
+    .btn-primary:hover { background: #333; }
+
+    .char-count { font-size: 12px; color: #aaa; margin-left: auto; }
+
+    .result {
+      margin-top: 1.25rem;
+      border-top: 1px solid #f0f0ec;
+      padding-top: 1.25rem;
+      display: none;
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .result-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #888;
+    }
+
+    .btn-copy {
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid #e0e0db;
+      background: transparent;
+      cursor: pointer;
+      color: #555;
+      font-family: inherit;
+    }
+    .btn-copy:hover { background: #f5f4f0; }
+
+    .result-body {
+      font-size: 15px;
+      line-height: 1.75;
+      color: #1a1a1a;
+      white-space: pre-wrap;
+      background: #fafaf8;
+      border: 1px solid #e0e0db;
+      border-radius: 8px;
+      padding: 12px 14px;
+      min-height: 60px;
+    }
+
+    /* Erreurs soulignées dans le textarea */
+    .error-list { margin-top: 1rem; display: none; }
+    .error-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #fde8e8;
+      background: #fff8f8;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    .error-word {
+      font-weight: 600;
+      color: #b91c1c;
+      white-space: nowrap;
+      min-width: 80px;
+    }
+    .error-msg { color: #555; flex: 1; }
+    .suggestions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+    .suggestion {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: #e8f5e2;
+      color: #2d6a10;
+      border: 1px solid #c3e6a8;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .suggestion:hover { background: #d4edca; }
+
+    .no-errors {
+      text-align: center;
+      padding: 1rem;
+      color: #2d6a10;
+      font-size: 14px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid #ccc;
+      border-top-color: #555;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    footer { margin-top: 1.5rem; font-size: 12px; color: #bbb; text-align: center; }
+
+    @media (max-width: 500px) {
+      .btn { font-size: 13px; padding: 8px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Correcteur pro</h1>
+  <p>Orthographe et grammaire — 100 % gratuit, sans compte</p>
+</header>
+
+<div class="card">
+  <textarea id="input" placeholder="Collez ou écrivez votre texte ici…"></textarea>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="btn-run">Corriger</button>
+    <button class="btn" id="btn-apply" style="display:none">Appliquer tout</button>
+    <button class="btn" id="btn-clear">Effacer</button>
+    <span class="char-count" id="char-count">0 caractère</span>
+  </div>
+
+  <!-- Liste des erreurs avec suggestions -->
+  <div class="error-list" id="error-list"></div>
+
+  <!-- Texte corrigé final -->
+  <div class="result" id="result">
+    <div class="result-header">
+      <span class="result-label">Texte corrigé</span>
+      <button class="btn-copy" id="btn-copy">Copier</button>
+    </div>
+    <div class="result-body" id="result-body"></div>
+  </div>
+</div>
+
+<footer>Propulsé par <a href="https://languagetool.org" target="_blank" style="color:#aaa">LanguageTool</a> — open source, gratuit, sans compte</footer>
+
+<script>
+  const API_URL = "https://api.languagetoolplus.com/v2/check";
+  const input = document.getElementById("input");
+  const charCount = document.getElementById("char-count");
+  const errorList = document.getElementById("error-list");
+  const result = document.getElementById("result");
+  const resultBody = document.getElementById("result-body");
+  const btnRun = document.getElementById("btn-run");
+  const btnApply = document.getElementById("btn-apply");
+  const btnCopy = document.getElementById("btn-copy");
+
+  let corrections = []; // { offset, length, replacement }
+
+  input.addEventListener("input", () => {
+    const n = input.value.length;
+    charCount.textContent = n + " caractère" + (n > 1 ? "s" : "");
+  });
+
+  document.getElementById("btn-clear").addEventListener("click", () => {
+    input.value = "";
+    charCount.textContent = "0 caractère";
+    errorList.style.display = "none";
+    errorList.innerHTML = "";
+    result.style.display = "none";
+    btnApply.style.display = "none";
+    corrections = [];
+  });
+
+  btnCopy.addEventListener("click", () => {
+    navigator.clipboard.writeText(resultBody.textContent).then(() => {
+      btnCopy.textContent = "Copié !";
+      setTimeout(() => { btnCopy.textContent = "Copier"; }, 1500);
+    });
+  });
+
+  btnApply.addEventListener("click", () => {
+    input.value = buildCorrected(input.value, corrections);
+    errorList.innerHTML = "";
+    errorList.style.display = "none";
+    result.style.display = "none";
+    btnApply.style.display = "none";
+    corrections = [];
+  });
+
+  btnRun.addEventListener("click", async () => {
+    const text = input.value.trim();
+    if (!text) return;
+
+    btnRun.disabled = true;
+    errorList.innerHTML = '<div style="padding:10px;color:#888"><span class="spinner"></span> Vérification en cours…</div>';
+    errorList.style.display = "block";
+    result.style.display = "none";
+    btnApply.style.display = "none";
+    corrections = [];
+
+    try {
+      const body = new URLSearchParams({
+        text: text,
+        language: "fr",
+        enabledOnly: "false"
+      });
+
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString()
+      });
+
+      if (!resp.ok) throw new Error("Erreur réseau : " + resp.status);
+
+      const data = await resp.json();
+      const matches = data.matches || [];
+
+      errorList.innerHTML = "";
+
+      if (matches.length === 0) {
+        errorList.innerHTML = '<div class="no-errors">✓ Aucune erreur détectée, le texte est correct.</div>';
+        errorList.style.display = "block";
+        btnRun.disabled = false;
+        return;
+      }
+
+      // Trier par offset décroissant pour les remplacements
+      const sorted = [...matches].sort((a, b) => b.offset - a.offset);
+
+      matches.forEach((m, i) => {
+        const word = text.substring(m.offset, m.offset + m.length);
+        const suggestions = m.replacements.slice(0, 4).map(r => r.value);
+        const div = document.createElement("div");
+        div.className = "error-item";
+
+        const sugsHtml = suggestions.length > 0
+          ? `<div class="suggestions">${suggestions.map(s =>
+              `<button class="suggestion" data-idx="${i}" data-sug="${escAttr(s)}">${escHtml(s)}</button>`
+            ).join("")}</div>`
+          : "";
+
+        div.innerHTML = `
+          <div class="error-word">${escHtml(word) || "(espace)"}</div>
+          <div class="error-msg">
+            ${escHtml(m.message)}
+            ${sugsHtml}
+          </div>`;
+        errorList.appendChild(div);
+
+        // Stocker la première suggestion comme correction auto
+        if (suggestions.length > 0) {
+          corrections.push({ offset: m.offset, length: m.length, replacement: suggestions[0] });
+        }
+      });
+
+      // Clic sur une suggestion → remplacer directement dans le textarea
+      errorList.querySelectorAll(".suggestion").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.dataset.idx);
+          const sug = btn.dataset.sug;
+          const m = matches[idx];
+          const t = input.value;
+          input.value = t.substring(0, m.offset) + sug + t.substring(m.offset + m.length);
+          // Relancer la correction automatiquement
+          btnRun.click();
+        });
+      });
+
+      errorList.style.display = "block";
+
+      if (corrections.length > 0) {
+        btnApply.style.display = "inline-block";
+        const corrected = buildCorrected(text, corrections);
+        result.style.display = "block";
+        resultBody.textContent = corrected;
+      }
+
+    } catch (e) {
+      errorList.innerHTML = `<div class="error-item"><div class="error-msg" style="color:#b91c1c">Erreur : ${escHtml(e.message)}</div></div>`;
+    }
+
+    btnRun.disabled = false;
+  });
+
+  function buildCorrected(text, corrs) {
+    // Appliquer du dernier au premier pour ne pas décaler les offsets
+    const sorted = [...corrs].sort((a, b) => b.offset - a.offset);
+    let result = text;
+    for (const c of sorted) {
+      result = result.substring(0, c.offset) + c.replacement + result.substring(c.offset + c.length);
+    }
+    return result;
+  }
+
+  function escHtml(t) {
+    return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function escAttr(t) {
+    return String(t).replace(/"/g,"&quot;");
+  }
+</script>
+
+</body>
+</html>
