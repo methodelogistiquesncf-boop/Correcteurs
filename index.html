@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agent Correcteur Qwen</title>
+  <title>Agent Correcteur Pro</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -19,7 +19,6 @@
       --danger: #b91c1c;
       --warning: #b45309;
       --info: #1e40af;
-      --qwen: #6366f1;
     }
 
     body {
@@ -38,19 +37,19 @@
       font-size: 1.75rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      background: linear-gradient(135deg, #1a1a1a 0%, #555 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
     header p { font-size: 0.875rem; color: var(--muted); margin-top: 6px; }
-    .badge-qwen {
+    .badge-pro {
       display: inline-block;
       padding: 2px 8px;
       font-size: 10px;
       font-weight: 700;
       letter-spacing: 0.05em;
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      background: #1a1a1a;
       color: #fff;
       border-radius: 4px;
       margin-left: 8px;
@@ -91,11 +90,6 @@
       color: var(--text);
       font-family: inherit;
       cursor: pointer;
-    }
-    .qwen-model {
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      color: #fff;
-      border: none;
     }
 
     textarea {
@@ -138,20 +132,17 @@
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.4; cursor: default; transform: none; }
     .btn-primary {
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+      background: var(--accent);
       color: #fff;
-      border: none;
+      border-color: var(--accent);
     }
-    .btn-primary:hover:not(:disabled) {
-      background: linear-gradient(135deg, #5558e8 0%, #7c4ee8 100%);
-      box-shadow: 0 4px 12px rgba(99,102,241,0.3);
-    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
     .btn-secondary {
       background: #fff;
-      border: 1px solid var(--qwen);
-      color: var(--qwen);
+      border: 1px solid var(--accent);
+      color: var(--accent);
     }
-    .btn-secondary:hover:not(:disabled) { background: var(--qwen); color: #fff; }
+    .btn-secondary:hover:not(:disabled) { background: var(--accent); color: #fff; }
 
     .char-count { font-size: 12px; color: #aaa; margin-left: auto; }
 
@@ -178,7 +169,7 @@
       font-family: inherit;
     }
     .tab:hover { color: var(--text); }
-    .tab.active { color: var(--text); border-bottom-color: var(--qwen); font-weight: 600; }
+    .tab.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
     .tab .count {
       display: inline-block;
       padding: 1px 7px;
@@ -188,11 +179,12 @@
       border-radius: 10px;
       font-size: 11px;
     }
-    .tab.active .count { background: var(--qwen); color: #fff; }
+    .tab.active .count { background: var(--accent); color: #fff; }
 
     .panel { display: none; margin-top: 1rem; }
     .panel.active { display: block; }
 
+    /* Erreurs */
     .error-list { display: flex; flex-direction: column; gap: 6px; }
     .error-item {
       display: flex;
@@ -204,7 +196,7 @@
       background: #fff8f8;
       font-size: 14px;
     }
-    .error-item.info { border-color: #e0e7ff; background: #f0f7ff; }
+    .error-item.info { border-color: #dbeafe; background: #f0f7ff; }
     .error-item.warn { border-color: #fed7aa; background: #fff8f0; }
     .error-word {
       font-weight: 600;
@@ -212,7 +204,7 @@
       white-space: nowrap;
       min-width: 80px;
     }
-    .error-item.info .error-word { color: var(--qwen); }
+    .error-item.info .error-word { color: var(--info); }
     .error-item.warn .error-word { color: var(--warning); }
     .error-msg { color: #555; flex: 1; }
     .suggestions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
@@ -239,6 +231,7 @@
       border: 1px solid #c3e6a8;
     }
 
+    /* Diff */
     .diff-view {
       font-family: 'Georgia', serif;
       font-size: 15px;
@@ -265,6 +258,7 @@
       font-weight: 600;
     }
 
+    /* Stats */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -304,11 +298,12 @@
       transition: width 0.5s;
     }
 
+    /* Spinner */
     .spinner {
       display: inline-block;
       width: 14px; height: 14px;
       border: 2px solid #ccc;
-      border-top-color: var(--qwen);
+      border-top-color: #555;
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
       vertical-align: middle;
@@ -316,13 +311,13 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    /* Modal config */
     .config-link {
       font-size: 12px;
-      color: var(--qwen);
+      color: var(--muted);
       cursor: pointer;
       text-decoration: underline;
       margin-left: 8px;
-      font-weight: 500;
     }
 
     .modal-overlay {
@@ -343,33 +338,8 @@
       max-width: 500px;
       width: 100%;
     }
-    .modal h3 {
-      margin-bottom: 1rem;
-      font-size: 1.1rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .modal h3::before {
-      content: '';
-      display: inline-block;
-      width: 24px;
-      height: 24px;
-      background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
-      border-radius: 4px;
-    }
-    .modal p {
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-    .modal label {
-      font-size: 12px;
-      font-weight: 500;
-      display: block;
-      margin-top: 10px;
-    }
-    .modal input, .modal select {
+    .modal h3 { margin-bottom: 1rem; font-size: 1.1rem; }
+    .modal input {
       width: 100%;
       padding: 8px 12px;
       border: 1px solid var(--border);
@@ -396,11 +366,12 @@
 <body>
 
 <header>
-  <h1>Agent Correcteur<span class="badge-qwen">Qwen</span></h1>
-  <p>Correction IA propulsée par Qwen — Orthographe, grammaire, style et reformulation</p>
+  <h1>Agent Correcteur<span class="badge-pro">Pro</span></h1>
+  <p>Orthographe, grammaire, style et reformulation intelligente — pour un travail impeccable</p>
 </header>
 
 <div class="card">
+  <!-- Barre d'outils -->
   <div class="toolbar">
     <div>
       <label>Mode</label>
@@ -432,28 +403,20 @@
         <option value="presentation">Présentation</option>
       </select>
     </div>
-    <div>
-      <label>Modèle Qwen</label>
-      <select id="qwen-model" class="qwen-model">
-        <option value="qwen-turbo">Qwen-Turbo (rapide)</option>
-        <option value="qwen-plus" selected>Qwen-Plus (équilibré)</option>
-        <option value="qwen-max">Qwen-Max (puissant)</option>
-        <option value="qwen-long">Qwen-Long (textes longs)</option>
-      </select>
-    </div>
-    <span class="config-link" id="open-config">🔑 Clé API</span>
+    <span class="config-link" id="open-config">⚙ API LLM</span>
   </div>
 
   <textarea id="input" placeholder="Collez ou rédigez votre texte ici (email, rapport, note, lettre...)…"></textarea>
 
   <div class="actions">
-    <button class="btn btn-primary" id="btn-run">✨ Corriger avec Qwen</button>
+    <button class="btn btn-primary" id="btn-run">✨ Analyser et corriger</button>
     <button class="btn btn-secondary" id="btn-apply" style="display:none">Appliquer tout</button>
     <button class="btn" id="btn-export" style="display:none">Télécharger .txt</button>
     <button class="btn" id="btn-clear">Effacer</button>
     <span class="char-count" id="char-count">0 caractère</span>
   </div>
 
+  <!-- Onglets de résultat -->
   <div class="tabs" id="tabs" style="display:none">
     <button class="tab active" data-tab="errors">Erreurs<span class="count" id="count-errors">0</span></button>
     <button class="tab" data-tab="diff">Diff<span class="count" id="count-changes">0</span></button>
@@ -461,37 +424,46 @@
     <button class="tab" data-tab="stats">Qualité</button>
   </div>
 
+  <!-- Panneau Erreurs -->
   <div class="panel active" id="panel-errors">
     <div class="error-list" id="error-list"></div>
   </div>
 
+  <!-- Panneau Diff -->
   <div class="panel" id="panel-diff">
     <div class="diff-view" id="diff-view"></div>
   </div>
 
+  <!-- Panneau Final -->
   <div class="panel" id="panel-final">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-      <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#888">Texte corrigé par Qwen</span>
+      <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#888">Texte corrigé</span>
       <button class="btn" style="font-size:12px;padding:4px 12px" id="btn-copy">Copier</button>
     </div>
     <textarea id="result-body" style="font-family:'Georgia',serif"></textarea>
   </div>
 
+  <!-- Panneau Stats -->
   <div class="panel" id="panel-stats">
     <div class="stats-grid" id="stats-grid"></div>
   </div>
 </div>
 
+<!-- Modal API Key -->
 <div class="modal-overlay" id="modal">
   <div class="modal">
-    <h3>Configuration Clé API DashScope</h3>
-    <p>
-      Pour utiliser Qwen, vous avez besoin d'une clé API DashScope (Alibaba Cloud).
-      Obtenez-la gratuitement sur <a href="https://dashscope.console.aliyun.com/" target="_blank" style="color:var(--qwen)">dashscope.console.aliyun.com</a>.
-      <br><br>⚠ La clé est stockée uniquement dans votre navigateur (localStorage).
+    <h3>Configuration API LLM (optionnel)</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
+      Sans clé API, la correction intelligente utilise LanguageTool uniquement.
+      Avec une clé (OpenAI, Anthropic, etc.), l'agent reformule et améliore votre texte.
+      ⚠ La clé est stockée uniquement dans votre navigateur (localStorage).
     </p>
-    <label>Clé API DashScope</label>
+    <label style="font-size:12px;font-weight:500">Endpoint API</label>
+    <input id="api-url" placeholder="https://api.openai.com/v1/chat/completions" />
+    <label style="font-size:12px;font-weight:500;margin-top:10px;display:block">Clé API</label>
     <input id="api-key" type="password" placeholder="sk-..." />
+    <label style="font-size:12px;font-weight:500;margin-top:10px;display:block">Modèle</label>
+    <input id="api-model" placeholder="gpt-4o-mini" />
     <div class="modal-buttons">
       <button class="btn" id="btn-close-modal">Annuler</button>
       <button class="btn btn-primary" id="btn-save-config">Enregistrer</button>
@@ -499,10 +471,10 @@
   </div>
 </div>
 
-<footer>Propulsé par Qwen (Alibaba Cloud) — Agent Correcteur Pro</footer>
+<footer>Créé par Méthode Logistique — Agent Correcteur Pro</footer>
 
 <script>
-  const QWEN_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
+  const LT_URL = "https://api.languagetoolplus.com/v2/check";
   const input = document.getElementById("input");
   const charCount = document.getElementById("char-count");
   const errorList = document.getElementById("error-list");
@@ -513,26 +485,33 @@
   const btnCopy = document.getElementById("btn-copy");
   const tabs = document.getElementById("tabs");
 
+  let corrections = [];
   let finalText = "";
   let originalText = "";
 
-  // --- Config ---
+  // --- Config LLM ---
   const modal = document.getElementById("modal");
   document.getElementById("open-config").onclick = () => {
-    document.getElementById("api-key").value = localStorage.getItem("qwen_key") || "";
+    document.getElementById("api-url").value = localStorage.getItem("llm_url") || "";
+    document.getElementById("api-key").value = localStorage.getItem("llm_key") || "";
+    document.getElementById("api-model").value = localStorage.getItem("llm_model") || "";
     modal.classList.add("show");
   };
   document.getElementById("btn-close-modal").onclick = () => modal.classList.remove("show");
   document.getElementById("btn-save-config").onclick = () => {
-    localStorage.setItem("qwen_key", document.getElementById("api-key").value.trim());
+    localStorage.setItem("llm_url", document.getElementById("api-url").value.trim());
+    localStorage.setItem("llm_key", document.getElementById("api-key").value.trim());
+    localStorage.setItem("llm_model", document.getElementById("api-model").value.trim());
     modal.classList.remove("show");
   };
 
+  // --- Compteur ---
   input.addEventListener("input", () => {
     const n = input.value.length;
     charCount.textContent = n + " caractère" + (n > 1 ? "s" : "");
   });
 
+  // --- Clear ---
   document.getElementById("btn-clear").onclick = () => {
     input.value = "";
     charCount.textContent = "0 caractère";
@@ -541,6 +520,7 @@
     resultBody.value = "";
     btnApply.style.display = "none";
     btnExport.style.display = "none";
+    corrections = [];
     finalText = "";
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     document.getElementById("panel-errors").classList.add("active");
@@ -548,6 +528,7 @@
     document.querySelector('.tab[data-tab="errors"]').classList.add("active");
   };
 
+  // --- Tabs ---
   document.querySelectorAll(".tab").forEach(tab => {
     tab.onclick = () => {
       document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -557,6 +538,7 @@
     };
   });
 
+  // --- Copy ---
   btnCopy.onclick = () => {
     navigator.clipboard.writeText(resultBody.value).then(() => {
       btnCopy.textContent = "Copié !";
@@ -564,16 +546,18 @@
     });
   };
 
+  // --- Export ---
   btnExport.onclick = () => {
     const blob = new Blob([finalText], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "texte_corrige_qwen_" + new Date().toISOString().slice(0,10) + ".txt";
+    a.download = "texte_corrige_" + new Date().toISOString().slice(0,10) + ".txt";
     a.click();
     URL.revokeObjectURL(url);
   };
 
+  // --- Apply all ---
   btnApply.onclick = () => {
     input.value = finalText;
     charCount.textContent = finalText.length + " caractères";
@@ -581,35 +565,45 @@
     errorList.innerHTML = "";
     btnApply.style.display = "none";
     btnExport.style.display = "none";
+    corrections = [];
   };
 
+  // --- Run ---
   btnRun.onclick = async () => {
     const text = input.value.trim();
     if (!text) return;
 
-    const apiKey = localStorage.getItem("qwen_key");
-    if (!apiKey) {
-      modal.classList.add("show");
-      return;
-    }
-
     originalText = text;
     btnRun.disabled = true;
-    btnRun.innerHTML = '<span class="spinner"></span> Qwen analyse votre texte…';
+    btnRun.innerHTML = '<span class="spinner"></span> Analyse en cours…';
     tabs.style.display = "none";
-    errorList.innerHTML = '<div style="padding:10px;color:#888"><span class="spinner"></span> Correction IA en cours…</div>';
+    errorList.innerHTML = '<div style="padding:10px;color:#888"><span class="spinner"></span> Vérification orthographique et stylistique…</div>';
     document.getElementById("panel-errors").classList.add("active");
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
     document.querySelector('.tab[data-tab="errors"]').classList.add("active");
 
     try {
+      // 1) LanguageTool
+      const ltResp = await fetch(LT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ text, language: "fr", enabledOnly: "false" }).toString()
+      });
+      if (!ltResp.ok) throw new Error("LanguageTool : " + ltResp.status);
+      const ltData = await ltResp.json();
+      const matches = ltData.matches || [];
+
+      // 2) Appel LLM optionnel
+      let llmResult = null;
       const mode = document.getElementById("mode").value;
       const tone = document.getElementById("tone").value;
       const format = document.getElementById("format").value;
-      const model = document.getElementById("qwen-model").value;
 
-      const result = await callQwen(text, mode, tone, format, model, apiKey);
-      renderResults(text, result);
+      if (mode !== "spelling" && localStorage.getItem("llm_key")) {
+        llmResult = await callLLM(text, mode, tone, format);
+      }
+
+      renderResults(text, matches, llmResult);
 
     } catch (e) {
       errorList.innerHTML = `<div class="error-item"><div class="error-msg" style="color:var(--danger)">Erreur : ${escHtml(e.message)}</div></div>`;
@@ -617,13 +611,17 @@
     }
 
     btnRun.disabled = false;
-    btnRun.innerHTML = "✨ Corriger avec Qwen";
+    btnRun.innerHTML = "✨ Analyser et corriger";
   };
 
-  async function callQwen(text, mode, tone, format, model, apiKey) {
+  // --- Appel LLM ---
+  async function callLLM(text, mode, tone, format) {
+    const url = localStorage.getItem("llm_url");
+    const key = localStorage.getItem("llm_key");
+    const model = localStorage.getItem("llm_model") || "gpt-4o-mini";
+
     const modeDesc = {
       "full": "Corriger et améliorer complètement le texte (orthographe, grammaire, style, clarté)",
-      "spelling": "Corriger uniquement les fautes d'orthographe et de grammaire",
       "style": "Améliorer uniquement le style et la fluidité, sans changer le sens",
       "rewrite": "Reformuler complètement tout en conservant le sens",
       "concise": "Rendre le texte plus concis et direct"
@@ -645,7 +643,7 @@
       "general": "un texte général"
     }[format];
 
-    const system = `Tu es un expert en rédaction professionnelle en français, propulsé par Qwen. Ta mission : ${modeDesc}. Le texte doit être ${toneDesc} et adapté au format suivant : ${formatDesc}. Règles : pas d'invention de faits, respect du sens original, vocabulaire précis, phrases fluides. Retourne UNIQUEMENT le texte corrigé, sans explication, sans balise markdown.`;
+    const system = `Tu es un expert en rédaction professionnelle en français. Ta mission : ${modeDesc}. Le texte doit être ${toneDesc} et adapté au format suivant : ${formatDesc}. Règles : pas d'invention de faits, respect du sens original, vocabulaire précis, phrases fluides. Retourne UNIQUEMENT le texte corrigé, sans explication.`;
 
     const body = {
       model,
@@ -653,67 +651,111 @@
         { role: "system", content: system },
         { role: "user", content: text }
       ],
-      temperature: mode === "rewrite" ? 0.5 : 0.2,
-      max_tokens: 4096
+      temperature: mode === "rewrite" ? 0.5 : 0.2
     };
 
-    const resp = await fetch(QWEN_URL, {
+    const resp = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": "Bearer " + apiKey
+        "Authorization": "Bearer " + key
       },
       body: JSON.stringify(body)
     });
 
-    if (!resp.ok) {
-      const err = await resp.json().catch(() => ({}));
-      throw new Error("Qwen API : " + resp.status + " - " + (err.message || resp.statusText));
-    }
-
+    if (!resp.ok) throw new Error("LLM : " + resp.status);
     const data = await resp.json();
-    const correctedText = data.choices?.[0]?.message?.content?.trim();
-
-    if (!correctedText) throw new Error("Réponse vide de Qwen");
-
-    return {
-      corrected: correctedText,
-      usage: data.usage || {}
-    };
+    return data.choices?.[0]?.message?.content?.trim() || null;
   }
 
-  function renderResults(original, result) {
+  // --- Rendu ---
+  function renderResults(text, matches, llmText) {
     errorList.innerHTML = "";
+    corrections = [];
 
-    if (result.corrected === original) {
-      errorList.innerHTML = '<div class="no-errors">✓ Aucune erreur détectée par Qwen. Texte impeccable.</div>';
-      finalText = original;
-    } else {
-      finalText = result.corrected;
+    // Erreurs LanguageTool
+    if (matches.length > 0) {
+      matches.forEach((m, i) => {
+        const word = text.substring(m.offset, m.offset + m.length);
+        const suggestions = m.replacements.slice(0, 4).map(r => r.value);
+        const div = document.createElement("div");
+        div.className = "error-item";
 
-      const info = document.createElement("div");
-      info.className = "error-item info";
-      info.innerHTML = `
-        <div class="error-word">Qwen</div>
-        <div class="error-msg">
-          <strong>Texte corrigé par ${document.getElementById("qwen-model").value}.</strong>
-          Consultez l'onglet <strong>Diff</strong> pour voir les changements et l'onglet <strong>Texte final</strong> pour le résultat.
-          ${result.usage.total_tokens ? `<br><small>Tokens utilisés : ${result.usage.total_tokens}</small>` : ''}
-        </div>`;
-      errorList.appendChild(info);
+        const sugsHtml = suggestions.length > 0
+          ? `<div class="suggestions">${suggestions.map((s, si) =>
+              `<button class="suggestion" data-idx="${i}" data-sug="${escAttr(s)}">${escHtml(s)}</button>`
+            ).join("")}</div>`
+          : "";
+
+        div.innerHTML = `
+          <div class="error-word">${escHtml(word) || "(espace)"}</div>
+          <div class="error-msg">
+            ${escHtml(m.message)}
+            ${sugsHtml}
+          </div>`;
+        errorList.appendChild(div);
+
+        if (suggestions.length > 0) {
+          corrections.push({ offset: m.offset, length: m.length, replacement: suggestions[0] });
+        }
+      });
+
+      // Clic suggestion
+      errorList.querySelectorAll(".suggestion").forEach(btn => {
+        btn.onclick = () => {
+          const idx = parseInt(btn.dataset.idx);
+          const sug = btn.dataset.sug;
+          const m = matches[idx];
+          const t = input.value;
+          input.value = t.substring(0, m.offset) + sug + t.substring(m.offset + m.length);
+          btnRun.click();
+        };
+      });
     }
 
-    const diffChanges = countDiffChanges(original, finalText);
-    document.getElementById("count-errors").textContent = diffChanges;
+    // Déterminer le texte final
+    let corrected = text;
+    if (corrections.length > 0) {
+      corrected = buildCorrected(text, corrections);
+    }
+
+    // Si LLM disponible, on l'utilise
+    if (llmText && llmText !== text) {
+      finalText = llmText;
+      const llmInfo = document.createElement("div");
+      llmInfo.className = "error-item info";
+      llmInfo.innerHTML = `
+        <div class="error-word">IA</div>
+        <div class="error-msg">
+          <strong>Reformulation intelligente appliquée.</strong> L'agent a amélioré le style et la fluidité selon vos paramètres.
+          Consultez l'onglet <strong>Diff</strong> pour voir les changements et l'onglet <strong>Texte final</strong> pour le résultat.
+        </div>`;
+      errorList.insertBefore(llmInfo, errorList.firstChild);
+    } else {
+      finalText = corrected;
+    }
+
+    if (matches.length === 0 && !llmText) {
+      errorList.innerHTML = '<div class="no-errors">✓ Aucune erreur détectée. Texte impeccable.</div>';
+    }
+
+    // Comptes
+    const diffChanges = llmText ? countDiffChanges(text, llmText) : corrections.length;
+    document.getElementById("count-errors").textContent = matches.length;
     document.getElementById("count-changes").textContent = diffChanges;
 
-    const diffHtml = buildDiff(original, finalText);
+    // Diff
+    const diffHtml = buildDiff(text, finalText);
     document.getElementById("diff-view").innerHTML = diffHtml;
 
+    // Final
     resultBody.value = finalText;
-    renderStats(original, finalText, diffChanges);
 
-    if (finalText !== original) {
+    // Stats
+    renderStats(text, finalText, matches.length);
+
+    // Boutons
+    if (matches.length > 0 || llmText) {
       btnApply.style.display = "inline-block";
       btnExport.style.display = "inline-block";
     }
@@ -721,9 +763,21 @@
     tabs.style.display = "flex";
   }
 
+  function buildCorrected(text, corrs) {
+    const sorted = [...corrs].sort((a, b) => b.offset - a.offset);
+    let r = text;
+    for (const c of sorted) {
+      r = r.substring(0, c.offset) + c.replacement + r.substring(c.offset + c.length);
+    }
+    return r;
+  }
+
+  // --- Diff simple (par mots) ---
   function buildDiff(orig, mod) {
     const oWords = orig.split(/(\s+)/);
     const mWords = mod.split(/(\s+)/);
+
+    // LCS simplifié par mots
     const n = oWords.length, m = mWords.length;
     const dp = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
     for (let i = 1; i <= n; i++) {
@@ -759,13 +813,16 @@
     return Math.max(changes, 1);
   }
 
-  function renderStats(orig, corrected, changeCount) {
+  // --- Stats ---
+  function renderStats(orig, corrected, errorCount) {
     const words = corrected.split(/\s+/).filter(Boolean).length;
     const sentences = (corrected.match(/[.!?]+(\s|$)/g) || []).length || 1;
     const avgWordLen = corrected.replace(/\s/g, "").length / Math.max(words, 1);
     const avgSentenceLen = words / sentences;
+    // Indice de lisibilité Flesch simplifié FR
     const readability = Math.max(0, Math.min(100, Math.round(207 - 1.015 * avgSentenceLen - 58 * (avgWordLen / 5))));
-    const errorDensity = Math.max(0, Math.round(100 - (changeCount / Math.max(words, 1)) * 100));
+
+    const errorDensity = Math.max(0, Math.round(100 - (errorCount / Math.max(words, 1)) * 100));
 
     const grid = document.getElementById("stats-grid");
     grid.innerHTML = `
@@ -779,8 +836,8 @@
         <div class="stat-note">${avgSentenceLen.toFixed(1)} mots/phrase</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Modifications</div>
-        <div class="stat-value">${changeCount}</div>
+        <div class="stat-label">Erreurs corrigées</div>
+        <div class="stat-value">${errorCount}</div>
       </div>
       <div class="stat-card">
         <div class="stat-label">Qualité</div>
@@ -801,6 +858,9 @@
 
   function escHtml(t) {
     return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function escAttr(t) {
+    return String(t).replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
 </script>
 
