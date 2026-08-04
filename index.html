@@ -1,17 +1,30 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Correcteur pro</title>
+  <title>Agent Correcteur Pro</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root {
+      --bg: #f5f4f0;
+      --card: #ffffff;
+      --border: #e5e5e2;
+      --text: #1a1a1a;
+      --muted: #666;
+      --accent: #1a1a1a;
+      --accent-hover: #333;
+      --success: #2d6a10;
+      --danger: #b91c1c;
+      --warning: #b45309;
+      --info: #1e40af;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      background: #f5f4f0;
-      color: #1a1a1a;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -20,39 +33,85 @@
     }
 
     header { text-align: center; margin-bottom: 2rem; }
-    header h1 { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; }
-    header p { font-size: 0.875rem; color: #666; margin-top: 4px; }
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #1a1a1a 0%, #555 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p { font-size: 0.875rem; color: var(--muted); margin-top: 6px; }
+    .badge-pro {
+      display: inline-block;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      background: #1a1a1a;
+      color: #fff;
+      border-radius: 4px;
+      margin-left: 8px;
+      vertical-align: middle;
+      text-transform: uppercase;
+    }
 
     .card {
-      background: #fff;
-      border: 1px solid #e5e5e2;
-      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 1.5rem;
       width: 100%;
-      max-width: 720px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      max-width: 860px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 8px 24px rgba(0,0,0,0.04);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .toolbar label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .toolbar select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fafaf8;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
     }
 
     textarea {
       width: 100%;
-      min-height: 160px;
+      min-height: 180px;
       font-size: 15px;
       line-height: 1.7;
-      padding: 12px 14px;
-      border-radius: 8px;
+      padding: 14px 16px;
+      border-radius: 10px;
       border: 1px solid #e0e0db;
       background: #fafaf8;
-      color: #1a1a1a;
+      color: var(--text);
       resize: vertical;
-      font-family: inherit;
-      transition: border-color 0.15s;
+      font-family: 'Georgia', serif;
+      transition: border-color 0.15s, background 0.15s;
     }
     textarea:focus { outline: none; border-color: #999; background: #fff; }
 
     .actions {
       display: flex;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 12px;
       align-items: center;
       flex-wrap: wrap;
     }
@@ -65,66 +124,68 @@
       cursor: pointer;
       font-family: inherit;
       transition: all 0.15s;
-      border: 1px solid #e0e0db;
+      border: 1px solid var(--border);
       background: transparent;
-      color: #1a1a1a;
+      color: var(--text);
     }
-    .btn:hover { background: #f5f4f0; }
+    .btn:hover:not(:disabled) { background: #f0efe9; }
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.4; cursor: default; transform: none; }
-    .btn-primary { background: #1a1a1a; color: #fff; border-color: #1a1a1a; }
-    .btn-primary:hover { background: #333; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary {
+      background: #fff;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--accent); color: #fff; }
 
     .char-count { font-size: 12px; color: #aaa; margin-left: auto; }
 
-    .result {
-      margin-top: 1.25rem;
-      border-top: 1px solid #f0f0ec;
-      padding-top: 1.25rem;
-      display: none;
-    }
-
-    .result-header {
+    .tabs {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
+      gap: 2px;
+      border-bottom: 1px solid var(--border);
+      margin-top: 1.5rem;
+      padding-top: 1.25rem;
     }
-
-    .result-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #888;
-    }
-
-    .btn-copy {
-      font-size: 12px;
-      padding: 4px 12px;
-      border-radius: 6px;
-      border: 1px solid #e0e0db;
-      background: transparent;
+    .tab {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
       cursor: pointer;
-      color: #555;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.15s;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
       font-family: inherit;
     }
-    .btn-copy:hover { background: #f5f4f0; }
-
-    .result-body {
-      font-size: 15px;
-      line-height: 1.75;
-      color: #1a1a1a;
-      white-space: pre-wrap;
-      background: #fafaf8;
-      border: 1px solid #e0e0db;
-      border-radius: 8px;
-      padding: 12px 14px;
-      min-height: 60px;
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+    .tab .count {
+      display: inline-block;
+      padding: 1px 7px;
+      margin-left: 5px;
+      background: #f0f0ec;
+      color: var(--muted);
+      border-radius: 10px;
+      font-size: 11px;
     }
+    .tab.active .count { background: var(--accent); color: #fff; }
 
-    /* Erreurs soulignées dans le textarea */
-    .error-list { margin-top: 1rem; display: none; }
+    .panel { display: none; margin-top: 1rem; }
+    .panel.active { display: block; }
+
+    /* Erreurs */
+    .error-list { display: flex; flex-direction: column; gap: 6px; }
     .error-item {
       display: flex;
       align-items: flex-start;
@@ -133,36 +194,111 @@
       border-radius: 8px;
       border: 1px solid #fde8e8;
       background: #fff8f8;
-      margin-bottom: 6px;
       font-size: 14px;
     }
+    .error-item.info { border-color: #dbeafe; background: #f0f7ff; }
+    .error-item.warn { border-color: #fed7aa; background: #fff8f0; }
     .error-word {
       font-weight: 600;
-      color: #b91c1c;
+      color: var(--danger);
       white-space: nowrap;
       min-width: 80px;
     }
+    .error-item.info .error-word { color: var(--info); }
+    .error-item.warn .error-word { color: var(--warning); }
     .error-msg { color: #555; flex: 1; }
-    .suggestions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+    .suggestions { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
     .suggestion {
       font-size: 12px;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 4px;
       background: #e8f5e2;
       color: #2d6a10;
       border: 1px solid #c3e6a8;
       cursor: pointer;
       font-family: inherit;
+      transition: all 0.1s;
     }
-    .suggestion:hover { background: #d4edca; }
+    .suggestion:hover { background: #d4edca; transform: translateY(-1px); }
 
     .no-errors {
       text-align: center;
-      padding: 1rem;
-      color: #2d6a10;
+      padding: 1.5rem;
+      color: var(--success);
       font-size: 14px;
+      background: #f0f7e8;
+      border-radius: 8px;
+      border: 1px solid #c3e6a8;
     }
 
+    /* Diff */
+    .diff-view {
+      font-family: 'Georgia', serif;
+      font-size: 15px;
+      line-height: 1.75;
+      padding: 14px 16px;
+      background: #fafaf8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 60px;
+      white-space: pre-wrap;
+    }
+    .diff-del {
+      background: #fee;
+      color: var(--danger);
+      text-decoration: line-through;
+      padding: 1px 3px;
+      border-radius: 3px;
+    }
+    .diff-ins {
+      background: #e8f5e2;
+      color: var(--success);
+      padding: 1px 3px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .stat-card {
+      padding: 12px 14px;
+      background: #fafaf8;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat-note { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .score-bar {
+      height: 6px;
+      background: #e5e5e2;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .score-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #b91c1c 0%, #b45309 50%, #2d6a10 100%);
+      transition: width 0.5s;
+    }
+
+    /* Spinner */
     .spinner {
       display: inline-block;
       width: 14px; height: 14px;
@@ -175,130 +311,370 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    footer { margin-top: 1.5rem; font-size: 12px; color: #bbb; text-align: center; }
+    /* Modal config */
+    .config-link {
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      text-decoration: underline;
+      margin-left: 8px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      padding: 1.5rem;
+      max-width: 500px;
+      width: 100%;
+    }
+    .modal h3 { margin-bottom: 1rem; font-size: 1.1rem; }
+    .modal input {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      margin-top: 4px;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 1rem;
+      justify-content: flex-end;
+    }
+
+    footer { margin-top: 2rem; font-size: 12px; color: #bbb; text-align: center; }
 
     @media (max-width: 500px) {
       .btn { font-size: 13px; padding: 8px 14px; }
+      header h1 { font-size: 1.4rem; }
+      .tab { padding: 8px 10px; font-size: 12px; }
     }
   </style>
 </head>
 <body>
 
 <header>
-  <h1>Correcteur pro</h1>
-  <p>Orthographe et grammaire — 100 % gratuit, sans compte</p>
+  <h1>Agent Correcteur<span class="badge-pro">Pro</span></h1>
+  <p>Orthographe, grammaire, style et reformulation intelligente — pour un travail impeccable</p>
 </header>
 
 <div class="card">
-  <textarea id="input" placeholder="Collez ou écrivez votre texte ici…"></textarea>
+  <!-- Barre d'outils -->
+  <div class="toolbar">
+    <div>
+      <label>Mode</label>
+      <select id="mode">
+        <option value="full">Corrections complètes</option>
+        <option value="spelling">Orthographe & grammaire</option>
+        <option value="style">Style professionnel</option>
+        <option value="rewrite">Reformulation</option>
+        <option value="concise">Rendre concis</option>
+      </select>
+    </div>
+    <div>
+      <label>Ton</label>
+      <select id="tone">
+        <option value="professional">Professionnel</option>
+        <option value="formal">Formel</option>
+        <option value="neutral">Neutre</option>
+        <option value="friendly">Amical</option>
+        <option value="technical">Technique</option>
+      </select>
+    </div>
+    <div>
+      <label>Format</label>
+      <select id="format">
+        <option value="general">Général</option>
+        <option value="email">Email</option>
+        <option value="report">Rapport / Note</option>
+        <option value="letter">Lettre</option>
+        <option value="presentation">Présentation</option>
+      </select>
+    </div>
+    <span class="config-link" id="open-config">⚙ API LLM</span>
+  </div>
+
+  <textarea id="input" placeholder="Collez ou rédigez votre texte ici (email, rapport, note, lettre...)…"></textarea>
 
   <div class="actions">
-    <button class="btn btn-primary" id="btn-run">Corriger</button>
-    <button class="btn" id="btn-apply" style="display:none">Appliquer tout</button>
+    <button class="btn btn-primary" id="btn-run">✨ Analyser et corriger</button>
+    <button class="btn btn-secondary" id="btn-apply" style="display:none">Appliquer tout</button>
+    <button class="btn" id="btn-export" style="display:none">Télécharger .txt</button>
     <button class="btn" id="btn-clear">Effacer</button>
     <span class="char-count" id="char-count">0 caractère</span>
   </div>
 
-  <!-- Liste des erreurs avec suggestions -->
-  <div class="error-list" id="error-list"></div>
+  <!-- Onglets de résultat -->
+  <div class="tabs" id="tabs" style="display:none">
+    <button class="tab active" data-tab="errors">Erreurs<span class="count" id="count-errors">0</span></button>
+    <button class="tab" data-tab="diff">Diff<span class="count" id="count-changes">0</span></button>
+    <button class="tab" data-tab="final">Texte final</button>
+    <button class="tab" data-tab="stats">Qualité</button>
+  </div>
 
-  <!-- Texte corrigé final -->
-  <div class="result" id="result">
-    <div class="result-header">
-      <span class="result-label">Texte corrigé</span>
-      <button class="btn-copy" id="btn-copy">Copier</button>
+  <!-- Panneau Erreurs -->
+  <div class="panel active" id="panel-errors">
+    <div class="error-list" id="error-list"></div>
+  </div>
+
+  <!-- Panneau Diff -->
+  <div class="panel" id="panel-diff">
+    <div class="diff-view" id="diff-view"></div>
+  </div>
+
+  <!-- Panneau Final -->
+  <div class="panel" id="panel-final">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:#888">Texte corrigé</span>
+      <button class="btn" style="font-size:12px;padding:4px 12px" id="btn-copy">Copier</button>
     </div>
-    <div class="result-body" id="result-body"></div>
+    <textarea id="result-body" style="font-family:'Georgia',serif"></textarea>
+  </div>
+
+  <!-- Panneau Stats -->
+  <div class="panel" id="panel-stats">
+    <div class="stats-grid" id="stats-grid"></div>
   </div>
 </div>
 
-<footer>Créé par Méthode Logistique</footer>
+<!-- Modal API Key -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>Configuration API LLM (optionnel)</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:12px">
+      Sans clé API, la correction intelligente utilise LanguageTool uniquement.
+      Avec une clé (OpenAI, Anthropic, etc.), l'agent reformule et améliore votre texte.
+      ⚠ La clé est stockée uniquement dans votre navigateur (localStorage).
+    </p>
+    <label style="font-size:12px;font-weight:500">Endpoint API</label>
+    <input id="api-url" placeholder="https://api.openai.com/v1/chat/completions" />
+    <label style="font-size:12px;font-weight:500;margin-top:10px;display:block">Clé API</label>
+    <input id="api-key" type="password" placeholder="sk-..." />
+    <label style="font-size:12px;font-weight:500;margin-top:10px;display:block">Modèle</label>
+    <input id="api-model" placeholder="gpt-4o-mini" />
+    <div class="modal-buttons">
+      <button class="btn" id="btn-close-modal">Annuler</button>
+      <button class="btn btn-primary" id="btn-save-config">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<footer>Créé par Méthode Logistique — Agent Correcteur Pro</footer>
 
 <script>
-  const API_URL = "https://api.languagetoolplus.com/v2/check";
+  const LT_URL = "https://api.languagetoolplus.com/v2/check";
   const input = document.getElementById("input");
   const charCount = document.getElementById("char-count");
   const errorList = document.getElementById("error-list");
-  const result = document.getElementById("result");
   const resultBody = document.getElementById("result-body");
   const btnRun = document.getElementById("btn-run");
   const btnApply = document.getElementById("btn-apply");
+  const btnExport = document.getElementById("btn-export");
   const btnCopy = document.getElementById("btn-copy");
+  const tabs = document.getElementById("tabs");
 
-  let corrections = []; // { offset, length, replacement }
+  let corrections = [];
+  let finalText = "";
+  let originalText = "";
 
+  // --- Config LLM ---
+  const modal = document.getElementById("modal");
+  document.getElementById("open-config").onclick = () => {
+    document.getElementById("api-url").value = localStorage.getItem("llm_url") || "";
+    document.getElementById("api-key").value = localStorage.getItem("llm_key") || "";
+    document.getElementById("api-model").value = localStorage.getItem("llm_model") || "";
+    modal.classList.add("show");
+  };
+  document.getElementById("btn-close-modal").onclick = () => modal.classList.remove("show");
+  document.getElementById("btn-save-config").onclick = () => {
+    localStorage.setItem("llm_url", document.getElementById("api-url").value.trim());
+    localStorage.setItem("llm_key", document.getElementById("api-key").value.trim());
+    localStorage.setItem("llm_model", document.getElementById("api-model").value.trim());
+    modal.classList.remove("show");
+  };
+
+  // --- Compteur ---
   input.addEventListener("input", () => {
     const n = input.value.length;
     charCount.textContent = n + " caractère" + (n > 1 ? "s" : "");
   });
 
-  document.getElementById("btn-clear").addEventListener("click", () => {
+  // --- Clear ---
+  document.getElementById("btn-clear").onclick = () => {
     input.value = "";
     charCount.textContent = "0 caractère";
-    errorList.style.display = "none";
+    tabs.style.display = "none";
     errorList.innerHTML = "";
-    result.style.display = "none";
+    resultBody.value = "";
     btnApply.style.display = "none";
+    btnExport.style.display = "none";
     corrections = [];
+    finalText = "";
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.getElementById("panel-errors").classList.add("active");
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelector('.tab[data-tab="errors"]').classList.add("active");
+  };
+
+  // --- Tabs ---
+  document.querySelectorAll(".tab").forEach(tab => {
+    tab.onclick = () => {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      tab.classList.add("active");
+      document.getElementById("panel-" + tab.dataset.tab).classList.add("active");
+    };
   });
 
-  btnCopy.addEventListener("click", () => {
-    navigator.clipboard.writeText(resultBody.textContent).then(() => {
+  // --- Copy ---
+  btnCopy.onclick = () => {
+    navigator.clipboard.writeText(resultBody.value).then(() => {
       btnCopy.textContent = "Copié !";
-      setTimeout(() => { btnCopy.textContent = "Copier"; }, 1500);
+      setTimeout(() => btnCopy.textContent = "Copier", 1500);
     });
-  });
+  };
 
-  btnApply.addEventListener("click", () => {
-    input.value = buildCorrected(input.value, corrections);
+  // --- Export ---
+  btnExport.onclick = () => {
+    const blob = new Blob([finalText], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "texte_corrige_" + new Date().toISOString().slice(0,10) + ".txt";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // --- Apply all ---
+  btnApply.onclick = () => {
+    input.value = finalText;
+    charCount.textContent = finalText.length + " caractères";
+    tabs.style.display = "none";
     errorList.innerHTML = "";
-    errorList.style.display = "none";
-    result.style.display = "none";
     btnApply.style.display = "none";
+    btnExport.style.display = "none";
     corrections = [];
-  });
+  };
 
-  btnRun.addEventListener("click", async () => {
+  // --- Run ---
+  btnRun.onclick = async () => {
     const text = input.value.trim();
     if (!text) return;
 
+    originalText = text;
     btnRun.disabled = true;
-    errorList.innerHTML = '<div style="padding:10px;color:#888"><span class="spinner"></span> Vérification en cours…</div>';
-    errorList.style.display = "block";
-    result.style.display = "none";
-    btnApply.style.display = "none";
-    corrections = [];
+    btnRun.innerHTML = '<span class="spinner"></span> Analyse en cours…';
+    tabs.style.display = "none";
+    errorList.innerHTML = '<div style="padding:10px;color:#888"><span class="spinner"></span> Vérification orthographique et stylistique…</div>';
+    document.getElementById("panel-errors").classList.add("active");
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelector('.tab[data-tab="errors"]').classList.add("active");
 
     try {
-      const body = new URLSearchParams({
-        text: text,
-        language: "fr",
-        enabledOnly: "false"
-      });
-
-      const resp = await fetch(API_URL, {
+      // 1) LanguageTool
+      const ltResp = await fetch(LT_URL, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: body.toString()
+        body: new URLSearchParams({ text, language: "fr", enabledOnly: "false" }).toString()
       });
+      if (!ltResp.ok) throw new Error("LanguageTool : " + ltResp.status);
+      const ltData = await ltResp.json();
+      const matches = ltData.matches || [];
 
-      if (!resp.ok) throw new Error("Erreur réseau : " + resp.status);
+      // 2) Appel LLM optionnel
+      let llmResult = null;
+      const mode = document.getElementById("mode").value;
+      const tone = document.getElementById("tone").value;
+      const format = document.getElementById("format").value;
 
-      const data = await resp.json();
-      const matches = data.matches || [];
-
-      errorList.innerHTML = "";
-
-      if (matches.length === 0) {
-        errorList.innerHTML = '<div class="no-errors">✓ Aucune erreur détectée, le texte est correct.</div>';
-        errorList.style.display = "block";
-        btnRun.disabled = false;
-        return;
+      if (mode !== "spelling" && localStorage.getItem("llm_key")) {
+        llmResult = await callLLM(text, mode, tone, format);
       }
 
-      // Trier par offset décroissant pour les remplacements
-      const sorted = [...matches].sort((a, b) => b.offset - a.offset);
+      renderResults(text, matches, llmResult);
 
+    } catch (e) {
+      errorList.innerHTML = `<div class="error-item"><div class="error-msg" style="color:var(--danger)">Erreur : ${escHtml(e.message)}</div></div>`;
+      tabs.style.display = "flex";
+    }
+
+    btnRun.disabled = false;
+    btnRun.innerHTML = "✨ Analyser et corriger";
+  };
+
+  // --- Appel LLM ---
+  async function callLLM(text, mode, tone, format) {
+    const url = localStorage.getItem("llm_url");
+    const key = localStorage.getItem("llm_key");
+    const model = localStorage.getItem("llm_model") || "gpt-4o-mini";
+
+    const modeDesc = {
+      "full": "Corriger et améliorer complètement le texte (orthographe, grammaire, style, clarté)",
+      "style": "Améliorer uniquement le style et la fluidité, sans changer le sens",
+      "rewrite": "Reformuler complètement tout en conservant le sens",
+      "concise": "Rendre le texte plus concis et direct"
+    }[mode];
+
+    const toneDesc = {
+      "professional": "professionnel et adapté au monde du travail",
+      "formal": "formel et soutenu",
+      "neutral": "neutre et factuel",
+      "friendly": "amical et accessible",
+      "technical": "technique et précis"
+    }[tone];
+
+    const formatDesc = {
+      "email": "un email professionnel",
+      "report": "un rapport ou une note de service",
+      "letter": "une lettre formelle",
+      "presentation": "un support de présentation",
+      "general": "un texte général"
+    }[format];
+
+    const system = `Tu es un expert en rédaction professionnelle en français. Ta mission : ${modeDesc}. Le texte doit être ${toneDesc} et adapté au format suivant : ${formatDesc}. Règles : pas d'invention de faits, respect du sens original, vocabulaire précis, phrases fluides. Retourne UNIQUEMENT le texte corrigé, sans explication.`;
+
+    const body = {
+      model,
+      messages: [
+        { role: "system", content: system },
+        { role: "user", content: text }
+      ],
+      temperature: mode === "rewrite" ? 0.5 : 0.2
+    };
+
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + key
+      },
+      body: JSON.stringify(body)
+    });
+
+    if (!resp.ok) throw new Error("LLM : " + resp.status);
+    const data = await resp.json();
+    return data.choices?.[0]?.message?.content?.trim() || null;
+  }
+
+  // --- Rendu ---
+  function renderResults(text, matches, llmText) {
+    errorList.innerHTML = "";
+    corrections = [];
+
+    // Erreurs LanguageTool
+    if (matches.length > 0) {
       matches.forEach((m, i) => {
         const word = text.substring(m.offset, m.offset + m.length);
         const suggestions = m.replacements.slice(0, 4).map(r => r.value);
@@ -306,7 +682,7 @@
         div.className = "error-item";
 
         const sugsHtml = suggestions.length > 0
-          ? `<div class="suggestions">${suggestions.map(s =>
+          ? `<div class="suggestions">${suggestions.map((s, si) =>
               `<button class="suggestion" data-idx="${i}" data-sug="${escAttr(s)}">${escHtml(s)}</button>`
             ).join("")}</div>`
           : "";
@@ -319,56 +695,172 @@
           </div>`;
         errorList.appendChild(div);
 
-        // Stocker la première suggestion comme correction auto
         if (suggestions.length > 0) {
           corrections.push({ offset: m.offset, length: m.length, replacement: suggestions[0] });
         }
       });
 
-      // Clic sur une suggestion → remplacer directement dans le textarea
+      // Clic suggestion
       errorList.querySelectorAll(".suggestion").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.onclick = () => {
           const idx = parseInt(btn.dataset.idx);
           const sug = btn.dataset.sug;
           const m = matches[idx];
           const t = input.value;
           input.value = t.substring(0, m.offset) + sug + t.substring(m.offset + m.length);
-          // Relancer la correction automatiquement
           btnRun.click();
-        });
+        };
       });
-
-      errorList.style.display = "block";
-
-      if (corrections.length > 0) {
-        btnApply.style.display = "inline-block";
-        const corrected = buildCorrected(text, corrections);
-        result.style.display = "block";
-        resultBody.textContent = corrected;
-      }
-
-    } catch (e) {
-      errorList.innerHTML = `<div class="error-item"><div class="error-msg" style="color:#b91c1c">Erreur : ${escHtml(e.message)}</div></div>`;
     }
 
-    btnRun.disabled = false;
-  });
+    // Déterminer le texte final
+    let corrected = text;
+    if (corrections.length > 0) {
+      corrected = buildCorrected(text, corrections);
+    }
+
+    // Si LLM disponible, on l'utilise
+    if (llmText && llmText !== text) {
+      finalText = llmText;
+      const llmInfo = document.createElement("div");
+      llmInfo.className = "error-item info";
+      llmInfo.innerHTML = `
+        <div class="error-word">IA</div>
+        <div class="error-msg">
+          <strong>Reformulation intelligente appliquée.</strong> L'agent a amélioré le style et la fluidité selon vos paramètres.
+          Consultez l'onglet <strong>Diff</strong> pour voir les changements et l'onglet <strong>Texte final</strong> pour le résultat.
+        </div>`;
+      errorList.insertBefore(llmInfo, errorList.firstChild);
+    } else {
+      finalText = corrected;
+    }
+
+    if (matches.length === 0 && !llmText) {
+      errorList.innerHTML = '<div class="no-errors">✓ Aucune erreur détectée. Texte impeccable.</div>';
+    }
+
+    // Comptes
+    const diffChanges = llmText ? countDiffChanges(text, llmText) : corrections.length;
+    document.getElementById("count-errors").textContent = matches.length;
+    document.getElementById("count-changes").textContent = diffChanges;
+
+    // Diff
+    const diffHtml = buildDiff(text, finalText);
+    document.getElementById("diff-view").innerHTML = diffHtml;
+
+    // Final
+    resultBody.value = finalText;
+
+    // Stats
+    renderStats(text, finalText, matches.length);
+
+    // Boutons
+    if (matches.length > 0 || llmText) {
+      btnApply.style.display = "inline-block";
+      btnExport.style.display = "inline-block";
+    }
+
+    tabs.style.display = "flex";
+  }
 
   function buildCorrected(text, corrs) {
-    // Appliquer du dernier au premier pour ne pas décaler les offsets
     const sorted = [...corrs].sort((a, b) => b.offset - a.offset);
-    let result = text;
+    let r = text;
     for (const c of sorted) {
-      result = result.substring(0, c.offset) + c.replacement + result.substring(c.offset + c.length);
+      r = r.substring(0, c.offset) + c.replacement + r.substring(c.offset + c.length);
     }
-    return result;
+    return r;
+  }
+
+  // --- Diff simple (par mots) ---
+  function buildDiff(orig, mod) {
+    const oWords = orig.split(/(\s+)/);
+    const mWords = mod.split(/(\s+)/);
+
+    // LCS simplifié par mots
+    const n = oWords.length, m = mWords.length;
+    const dp = Array.from({ length: n + 1 }, () => Array(m + 1).fill(0));
+    for (let i = 1; i <= n; i++) {
+      for (let j = 1; j <= m; j++) {
+        if (oWords[i - 1] === mWords[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
+        else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+      }
+    }
+    const out = [];
+    let i = n, j = m;
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && oWords[i - 1] === mWords[j - 1]) {
+        out.push(escHtml(oWords[i - 1]));
+        i--; j--;
+      } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+        out.push(`<span class="diff-ins">${escHtml(mWords[j - 1])}</span>`);
+        j--;
+      } else if (i > 0) {
+        out.push(`<span class="diff-del">${escHtml(oWords[i - 1])}</span>`);
+        i--;
+      }
+    }
+    return out.reverse().join("");
+  }
+
+  function countDiffChanges(a, b) {
+    if (a === b) return 0;
+    const aw = a.split(/\s+/), bw = b.split(/\s+/);
+    const s1 = new Set(aw), s2 = new Set(bw);
+    let changes = 0;
+    aw.forEach(w => { if (!s2.has(w)) changes++; });
+    bw.forEach(w => { if (!s1.has(w)) changes++; });
+    return Math.max(changes, 1);
+  }
+
+  // --- Stats ---
+  function renderStats(orig, corrected, errorCount) {
+    const words = corrected.split(/\s+/).filter(Boolean).length;
+    const sentences = (corrected.match(/[.!?]+(\s|$)/g) || []).length || 1;
+    const avgWordLen = corrected.replace(/\s/g, "").length / Math.max(words, 1);
+    const avgSentenceLen = words / sentences;
+    // Indice de lisibilité Flesch simplifié FR
+    const readability = Math.max(0, Math.min(100, Math.round(207 - 1.015 * avgSentenceLen - 58 * (avgWordLen / 5))));
+
+    const errorDensity = Math.max(0, Math.round(100 - (errorCount / Math.max(words, 1)) * 100));
+
+    const grid = document.getElementById("stats-grid");
+    grid.innerHTML = `
+      <div class="stat-card">
+        <div class="stat-label">Mots</div>
+        <div class="stat-value">${words}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Phrases</div>
+        <div class="stat-value">${sentences}</div>
+        <div class="stat-note">${avgSentenceLen.toFixed(1)} mots/phrase</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Erreurs corrigées</div>
+        <div class="stat-value">${errorCount}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Qualité</div>
+        <div class="stat-value">${errorDensity}/100</div>
+        <div class="score-bar"><div class="score-fill" style="width:${errorDensity}%"></div></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Lisibilité</div>
+        <div class="stat-value">${readability}</div>
+        <div class="stat-note">${readability >= 70 ? "Facile" : readability >= 50 ? "Moyen" : "Complexe"}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Temps de lecture</div>
+        <div class="stat-value">${Math.max(1, Math.round(words / 220))} min</div>
+      </div>
+    `;
   }
 
   function escHtml(t) {
     return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
   }
   function escAttr(t) {
-    return String(t).replace(/"/g,"&quot;");
+    return String(t).replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
 </script>
 
